@@ -29,8 +29,9 @@ const PreorderModal = ({ isOpen, onClose, product }) => {
         e.preventDefault();
         setIsSubmitting(true);
 
+        const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
         try {
-            const response = await fetch('http://localhost:5000/api/preorder', {
+            const response = await fetch(`${apiUrl}/api/preorder`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

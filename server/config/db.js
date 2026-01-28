@@ -1,15 +1,27 @@
-const mysql = require('mysql2');
+const { Pool } = require('pg');
 require('dotenv').config();
 
-const pool = mysql.createPool({
-    host: process.env.DB_HOST,
-    user: process.env.DB_USER,
-    password: process.env.DB_PASSWORD,
-    database: process.env.DB_NAME,
-    port: process.env.DB_PORT || 3306,
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
+// Preference for DATABASE_URL (standard for Render/Supabase)
+const connectionString = process.env.DATABASE_URL;
+
+const pool = new Pool({
+    connectionString: connectionString,
+    ssl: {
+        rejectUnauthorized: false // Required for most cloud DBs like Supabase/Aiven
+    }
 });
 
-module.exports = pool.promise();
+pool.on('connect', () => {
+    console.log('Connected to the Cloud PostgreSQL database.');
+});
+
+pool.on('error', (err) => {
+    console.error('Unexpected error on idle client', err);
+    process.exit(-1);
+});
+
+// Helper to provide a promise-based execute method similar to mysql2
+module.exports = {
+    execute: (text, params) => pool.query(text, params),
+    pool: pool
+};

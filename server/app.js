@@ -8,7 +8,11 @@ const preorderRoutes = require('./routes/preorder');
 const contactRoutes = require('./routes/contact');
 
 // Middleware
-app.use(cors()); // Allow frontend to communicate
+app.use(cors({
+    origin: '*', // Allow all origins for multi-device access. Hardening is recommended for production.
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
+}));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 

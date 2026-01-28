@@ -1,35 +1,38 @@
-const mysql = require('mysql2/promise');
-const fs = require('fs');
-const path = require('path');
+const { Pool } = require('pg');
 require('dotenv').config();
 
 async function setup() {
-    try {
-        console.log('Connecting to MySQL...');
-        // Connect without database selected to allow creating it
-        const connection = await mysql.createConnection({
-            host: process.env.DB_HOST,
-            user: process.env.DB_USER,
-            password: process.env.DB_PASSWORD,
-            multipleStatements: true
-        });
-
-        console.log('Connected. Reading schema.sql...');
-        const sqlPath = path.join(__dirname, 'schema.sql');
-        const sql = fs.readFileSync(sqlPath, 'utf8');
-
-        console.log('Executing SQL commands...');
-        await connection.query(sql);
-
-        console.log('✅ Database setup completed successfully!');
-        console.log('Database "embliss_db" and table "preorders" are ready.');
-
-        await connection.end();
-    } catch (err) {
-        console.error('❌ Error setting up database:', err.message);
-        if (err.code === 'ER_ACCESS_DENIED_ERROR') {
-            console.error('Hint: Check your DB_USER and DB_PASSWORD in the .env file.');
+    const pool = new Pool({
+        connectionString: process.env.DATABASE_URL,
+        ssl: {
+            rejectUnauthorized: false
         }
+    });
+
+    const schema = `
+        CREATE TABLE IF NOT EXISTS preorders (
+            id SERIAL PRIMARY KEY,
+            product_name TEXT NOT NULL,
+            product_price DECIMAL(10, 2) NOT NULL,
+            customer_name TEXT NOT NULL,
+            phone_number TEXT NOT NULL,
+            email TEXT NOT NULL,
+            gift_wrap TEXT NOT NULL,
+            order_status TEXT DEFAULT 'Pending' CHECK (order_status IN ('Pending', 'Processing', 'Shipped', 'Delivered', 'Cancelled')),
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+    `;
+
+    console.log('Setting up Cloud PostgreSQL database...');
+
+    try {
+        await pool.query(schema);
+        console.log('✅ Database setup completed successfully!');
+        console.log('PostgreSQL table "preorders" is ready.');
+    } catch (err) {
+        console.error('❌ Error creating table:', err.message);
+    } finally {
+        await pool.end();
     }
 }
 
