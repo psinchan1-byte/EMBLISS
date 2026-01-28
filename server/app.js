@@ -5,6 +5,7 @@ require('dotenv').config();
 
 const app = express();
 const preorderRoutes = require('./routes/preorder');
+const contactRoutes = require('./routes/contact');
 
 // Middleware
 app.use(cors()); // Allow frontend to communicate
@@ -13,6 +14,7 @@ app.use(bodyParser.urlencoded({ extended: true }));
 
 // Routes
 app.use('/api', preorderRoutes);
+app.use('/api', contactRoutes);
 
 // Health Check
 app.get('/', (req, res) => {

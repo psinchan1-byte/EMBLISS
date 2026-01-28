@@ -1,8 +1,16 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Mail, Phone, MapPin } from 'lucide-react';
 
 const Contact = () => {
+    const [formData, setFormData] = useState({
+        name: '',
+        email: '',
+        message: ''
+    });
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitStatus, setSubmitStatus] = useState(null);
+
     const listVariants = {
         hidden: { opacity: 0 },
         show: {
@@ -17,6 +25,44 @@ const Contact = () => {
     const itemVariants = {
         hidden: { opacity: 0, y: 20 },
         show: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } }
+    };
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setIsSubmitting(true);
+        setSubmitStatus(null);
+
+        try {
+            const response = await fetch('http://localhost:5000/api/contact', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
+            });
+
+            const data = await response.json();
+
+            if (data.success) {
+                setSubmitStatus('success');
+                setFormData({ name: '', email: '', message: '' });
+                setTimeout(() => setSubmitStatus(null), 5000);
+            } else {
+                setSubmitStatus('error');
+                alert('Failed to send message: ' + data.message);
+            }
+        } catch (error) {
+            console.error('Contact form error:', error);
+            setSubmitStatus('error');
+            alert('Something went wrong. Please try again later.');
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
     return (
@@ -100,6 +146,7 @@ const Contact = () => {
                         }}
                     >
                         <motion.form
+                            onSubmit={handleSubmit}
                             variants={listVariants}
                             initial="hidden"
                             animate="show"
@@ -107,53 +154,88 @@ const Contact = () => {
                         >
                             <motion.div variants={itemVariants}>
                                 <label style={{ display: 'block', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.3em', marginBottom: '0.8rem', color: 'var(--text-light)', fontWeight: '800' }}>Name</label>
-                                <input type="text" style={{
-                                    width: '100%',
-                                    padding: '1.2rem',
-                                    border: '1.5px solid rgba(251, 111, 146, 0.25)',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                    borderRadius: '16px',
-                                    fontSize: '1.1rem',
-                                    color: 'var(--text-charcoal)',
-                                    outline: 'none'
-                                }} placeholder="Your name" />
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleInputChange}
+                                    required
+                                    style={{
+                                        width: '100%',
+                                        padding: '1.2rem',
+                                        border: '1.5px solid rgba(251, 111, 146, 0.25)',
+                                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                        borderRadius: '16px',
+                                        fontSize: '1.1rem',
+                                        color: 'var(--text-charcoal)',
+                                        outline: 'none'
+                                    }}
+                                    placeholder="Your name"
+                                />
                             </motion.div>
                             <motion.div variants={itemVariants}>
                                 <label style={{ display: 'block', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.3em', marginBottom: '0.8rem', color: 'var(--text-light)', fontWeight: '800' }}>Email</label>
-                                <input type="email" style={{
-                                    width: '100%',
-                                    padding: '1.2rem',
-                                    border: '1.5px solid rgba(251, 111, 146, 0.25)',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                    borderRadius: '16px',
-                                    fontSize: '1.1rem',
-                                    color: 'var(--text-charcoal)',
-                                    outline: 'none'
-                                }} placeholder="your@email.com" />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleInputChange}
+                                    required
+                                    style={{
+                                        width: '100%',
+                                        padding: '1.2rem',
+                                        border: '1.5px solid rgba(251, 111, 146, 0.25)',
+                                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                        borderRadius: '16px',
+                                        fontSize: '1.1rem',
+                                        color: 'var(--text-charcoal)',
+                                        outline: 'none'
+                                    }}
+                                    placeholder="your@email.com"
+                                />
                             </motion.div>
                             <motion.div variants={itemVariants}>
                                 <label style={{ display: 'block', fontSize: '0.9rem', textTransform: 'uppercase', letterSpacing: '0.3em', marginBottom: '0.8rem', color: 'var(--text-light)', fontWeight: '800' }}>Message</label>
-                                <textarea rows="4" style={{
-                                    width: '100%',
-                                    padding: '1.2rem',
-                                    border: '1.5px solid rgba(251, 111, 146, 0.25)',
-                                    backgroundColor: 'rgba(255, 255, 255, 0.8)',
-                                    borderRadius: '16px',
-                                    fontSize: '1.1rem',
-                                    color: 'var(--text-charcoal)',
-                                    resize: 'none',
-                                    outline: 'none'
-                                }} placeholder="How can we help?"></textarea>
+                                <textarea
+                                    rows="4"
+                                    name="message"
+                                    value={formData.message}
+                                    onChange={handleInputChange}
+                                    required
+                                    style={{
+                                        width: '100%',
+                                        padding: '1.2rem',
+                                        border: '1.5px solid rgba(251, 111, 146, 0.25)',
+                                        backgroundColor: 'rgba(255, 255, 255, 0.8)',
+                                        borderRadius: '16px',
+                                        fontSize: '1.1rem',
+                                        color: 'var(--text-charcoal)',
+                                        resize: 'none',
+                                        outline: 'none'
+                                    }}
+                                    placeholder="How can we help?"
+                                ></textarea>
                             </motion.div>
                             <motion.button
                                 variants={itemVariants}
                                 whileHover={{ scale: 1.02 }}
                                 whileTap={{ scale: 0.98 }}
-                                type="button"
+                                type="submit"
+                                disabled={isSubmitting}
                                 className="btn-primary"
-                                style={{ width: '100%', marginTop: '1rem', padding: '1.2rem', fontSize: '1.1rem', letterSpacing: '0.3em', fontWeight: '800', borderRadius: '16px' }}
+                                style={{
+                                    width: '100%',
+                                    marginTop: '1rem',
+                                    padding: '1.2rem',
+                                    fontSize: '1.1rem',
+                                    letterSpacing: '0.3em',
+                                    fontWeight: '800',
+                                    borderRadius: '16px',
+                                    opacity: isSubmitting ? 0.7 : 1,
+                                    cursor: isSubmitting ? 'not-allowed' : 'pointer'
+                                }}
                             >
-                                Send Message
+                                {isSubmitting ? 'Sending...' : submitStatus === 'success' ? 'Message Sent! ✓' : 'Send Message'}
                             </motion.button>
                         </motion.form>
                     </motion.div>
